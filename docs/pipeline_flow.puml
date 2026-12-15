@@ -1,0 +1,110 @@
+@startuml cpd_intelligence_flow
+title CPD Intelligence: how CPDs become CRVS scores and answers
+
+skinparam ActivityBackgroundColor #F7F9FC
+skinparam ActivityBorderColor #4A6FA5
+skinparam PartitionBorderColor #888888
+skinparam NoteBackgroundColor #FFF8DC
+
+start
+
+partition "Inputs" {
+  :Master spreadsheet
+  data/input/CPD_CRVS_Master_Mapping.xlsx
+  (CPD links + hand screening);
+  :Country list
+  config/countries.csv;
+  :Codebook
+  config/codebook.yaml
+  (CRVS keywords in EN/FR/ES/PT,
+  support types, exclusions);
+}
+
+partition "Step 1: cpd registry" {
+  :Read CPD links from the spreadsheet
+  (+ config/registry_extra.csv);
+  :Save 116 documents and 154 countries
+  to the database;
+}
+
+partition "Step 2: cpd import-manual" {
+  :Read "Is CRVS mentioned in CPD?" column;
+  :Convert each answer to a level
+  0 none | 1 background | 2 activity | 3 indicator;
+  :Save as MANUAL findings (the benchmark);
+}
+
+partition "Step 3: cpd fetch" {
+  if (PDF found in CPD_SOURCE_DIR?) then (yes)
+    :Copy the local PDF;
+  else (no)
+    :Download the PDF from its link;
+  endif
+  if (Download worked?) then (yes)
+    :Save to data/raw/pdfs/;
+  else (no)
+    :Record the error
+    (e.g. Myanmar, HTTP 202);
+  endif
+}
+
+partition "Step 4: cpd extract" {
+  :Pull text out of each PDF;
+  :Split into numbered paragraphs
+  and tag the section
+  (rationale, priorities, results framework...);
+}
+
+partition "Step 5: cpd analyse" {
+  :Keyword search every paragraph
+  using the codebook (skip exclusions);
+  if (Keyword match?) then (yes)
+    if (Claude available?) then (yes)
+      :Claude judges the paragraph:
+      relevant? level 0-3, support types,
+      verbatim quote, confidence;
+      if (Claude call failed?) then (yes)
+        :Fall back to keyword rules;
+      endif
+    else (no)
+      :Score with keyword rules;
+    endif
+    :Save LLM / RULE findings;
+  else (no)
+    :Ignore paragraph;
+  endif
+}
+
+note right
+  All results are stored in
+  data/processed/cpd_intel.sqlite
+  (documents, paragraphs, findings,
+  LLM response cache)
+end note
+
+partition "Outputs" {
+  fork
+    :cpd evaluate
+    Compare Claude vs hand screening
+    (agreement figures);
+  fork again
+    :cpd viz
+    HTML dashboard
+    (map, charts, table);
+  fork again
+    :cpd scores / export-excel
+    CSV and Excel with quotes;
+  fork again
+    :cpd profiles
+    One page per country;
+  fork again
+    :Streamlit app / cpd ask
+    Question -> Claude adds synonyms
+    -> search paragraphs -> Claude answers
+    with citations;
+  end fork
+}
+
+stop
+
+@enduml

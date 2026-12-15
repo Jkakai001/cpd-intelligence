@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ country.name }}: {{ theme.label }} profile</title><style>{% include "_base.css.j2" %}</style></head>
+<body><main>
+<h1>{{ country.name }}</h1>
+<div class="meta">{{ country.region }} · {{ theme.label }} · generated {{ generated }} · codebook v{{ codebook_version }}</div>
+{% for c in cycles %}
+<div class="card">
+<div class="chip"><span class="dot" style="background:{{ level_colors[c.level_label] }}"></span><b>{{ c.symbol or "CPD" }}</b> · {{ c.period or "" }} · {{ c.level_label }}</div>
+<div class="meta" style="margin:4px 0 8px">{% if c.url %}<a href="{{ c.url }}" target="_blank" rel="noopener">Source document</a> · {% endif %}evidence: {{ c.source or "none" }}</div>
+{% if c.findings %}<table><thead><tr><th>Outcome</th><th>Level</th><th>Where</th><th>Evidence</th></tr></thead><tbody>
+{% for f in c.findings %}<tr><td>{{ f.outcome }}</td><td>{{ f.level }}</td><td>{{ f.where }}</td><td>{{ f.quote }}</td></tr>{% endfor %}
+</tbody></table>{% else %}<p class="meta">No findings recorded for this cycle.</p>{% endif %}
+</div>{% else %}<p class="meta">No CPD registered for this country.</p>{% endfor %}
+</main></body></html>

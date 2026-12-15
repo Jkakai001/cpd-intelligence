@@ -1,0 +1,13 @@
+# Matches the palette in src/cpd_intel/viz/theme.py (charts are drawn with the light tokens).
+[theme]
+base = "light"
+primaryColor = "#2a78d6"
+backgroundColor = "#f5f6f8"
+secondaryBackgroundColor = "#ffffff"
+textColor = "#15181c"
+borderColor = "#e2e5e9"
+baseRadius = "10px"
+showWidgetBorder = true
+
+[client]
+toolbarMode = "minimal"

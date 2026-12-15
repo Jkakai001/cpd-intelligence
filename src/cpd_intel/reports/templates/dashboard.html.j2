@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }}</title>
+<link rel="icon" href="{{ logo }}">
+<script>try{var m=localStorage.getItem("cpd-theme");if(m==="light"||m==="dark")document.documentElement.setAttribute("data-theme",m)}catch(e){}</script>
+<style>{% include "_dashboard.css.j2" %}</style>
+<script>{{ plotlyjs|safe }}</script>
+{{ geo_assets|safe }}
+</head>
+<body>
+<header>
+  <div class="titlebar">
+    <div class="brand">
+      <img class="logo" src="{{ logo }}" alt="UNFPA logo">
+      <div><h1>{{ title }}</h1><div class="sub">{{ subtitle }}</div></div>
+    </div>
+    <button class="iconbtn" id="themeBtn" type="button" title="Switch colour theme">Theme: auto</button>
+  </div>
+  <div class="chips">
+    <span class="chip"><b>Theme</b>{{ theme_label }}</span>
+    <span class="chip"><b>Evidence</b>{{ sources|join(", ") or "none" }}</span>
+    <span class="chip"><b>Codebook</b>v{{ codebook_version }}</span>
+    <span class="chip"><b>Generated</b>{{ generated }}</span>
+    <label class="ctl" for="selRegion"><span class="k">Region</span>
+      <select id="selRegion">{% for v in views %}<option value="{{ v.key }}">{{ v.label }} ({{ v.n }})</option>{% endfor %}</select>
+    </label>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-tab="map" aria-selected="true">Map</button>
+    <button role="tab" data-tab="charts">Regions &amp; support</button>
+    <button role="tab" data-tab="evidence">Country evidence</button>
+    <button role="tab" data-tab="data">Data table</button>
+    <button role="tab" data-tab="notes">Notes &amp; method</button>
+  </nav>
+</header>
+
+<main>
+<section class="view on" id="v-map">
+  <div class="mapwrap">
+    <div class="card">
+      <h2 id="mapTitle">{{ map_fig.title }}</h2>
+      <p class="desc">{{ map_fig.desc }}</p>
+      <div class="fig" id="fig-map" style="height:{{ map_fig.height }}px"></div>
+      {% for v in views %}<div class="legend" data-view="{{ v.key }}"{% if not loop.first %} hidden{% endif %}>{% for l in v.levels %}<span><span class="sw" style="background:{{ l.color }}"></span>{{ l.label }}</span>{% endfor %}</div>{% endfor %}
+      <div class="disclaimer">{{ disclaimer }}</div>
+    </div>
+    {% for v in views %}<div data-view="{{ v.key }}"{% if not loop.first %} hidden{% endif %}>
+      <div class="tiles">{% for k in v.kpis %}
+        <div class="tile"><div class="k">{{ k.label }}</div><div class="v">{{ k.value }}</div><div class="s">{{ k.sub }}</div></div>{% endfor %}
+      </div>
+      <div class="card">
+        <h2>Countries by commitment level</h2>
+        <p class="desc">Share of the {{ v.n }} countries and territories in {{ "all regions" if v.key == "all" else v.label }}.</p>
+        {% for l in v.levels %}<div class="lvrow"><span class="lv"><span class="dot" style="background:{{ l.color }}"></span>{{ l.label }}</span>
+          <span class="n">{{ l.count }}<small>{{ l.share }}%</small></span>
+          <div class="bar"><i style="width:{{ l.share }}%;background:{{ l.color }}"></i></div></div>{% endfor %}
+      </div>
+    </div>{% endfor %}
+  </div>
+</section>
+
+<section class="view" id="v-charts">
+  <div class="grid2">{% for f in charts %}
+    <div class="card" id="card-{{ f.id }}"><h2>{{ f.title }}</h2><p class="desc">{{ f.desc }}</p><div class="fig" id="fig-{{ f.id }}" style="height:{{ f.height }}px"></div></div>{% endfor %}
+  </div>
+</section>
+
+<section class="view" id="v-evidence">
+  <p class="note">The strongest commitments found, with the passage from each CPD that supports the score. Open the Data table tab for every country.</p>
+  {% for v in views %}<div class="hl" data-view="{{ v.key }}"{% if not loop.first %} hidden{% endif %}>{% for r in v.highlights %}
+    <div class="card">
+      <div class="who"><span class="dot" style="background:{{ level_colors[r.level_label] }}"></span>{{ r.name }}</div>
+      <div class="meta">{{ r.region }} · {% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.symbol or "CPD" }}</a>{% else %}{{ r.symbol or "" }}{% endif %} · {{ r.period or "" }} · {{ r.level_label }}</div>
+      {% if r.quote %}<blockquote>{{ r.quote[:420] }}{% if r.quote|length > 420 %}…{% endif %}</blockquote>{% endif %}
+    </div>{% else %}<p class="desc">No CPD in {{ v.label }} commits to this theme yet.</p>{% endfor %}
+  </div>{% endfor %}
+</section>
+
+<section class="view" id="v-data">
+  <div class="card">
+    <div class="toolbar">
+      <input type="search" id="q" placeholder="Filter by country, region, document or level" aria-label="Filter table">
+      <span class="count" id="count"></span>
+      <button class="iconbtn" id="csvBtn" type="button">Download CSV</button>
+    </div>
+    <div class="tablewrap"><table class="dt" id="t">
+      <thead><tr><th>Country</th><th>Region</th><th>CPD</th><th>Period</th><th data-sort="lv">Commitment</th><th>Outcomes</th><th>Support</th></tr></thead>
+      <tbody>{% for r in rows %}<tr data-lv="{{ r.level if r.level is not none else -1 }}" data-region="{{ r.region }}"><td>{{ r.name }}</td><td>{{ r.region }}</td>
+        <td>{% if r.url %}<a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.symbol or "link" }}</a>{% else %}{{ r.symbol or "" }}{% endif %}</td>
+        <td class="n">{{ r.period or "" }}</td>
+        <td><span class="lv"><span class="dot" style="background:{{ level_colors[r.level_label] }}"></span>{{ r.level_label }}</span></td>
+        <td>{{ r.outcomes_txt }}</td><td>{{ r.support_txt }}</td></tr>{% endfor %}
+      </tbody></table></div>
+  </div>
+</section>
+
+<section class="view" id="v-notes">
+  <div class="card prose">
+    <h3>Commitment levels</h3>
+    <dl>
+      <dt><span class="dot" style="background:{{ level_colors["Output with indicator"] }}"></span>Output with indicator</dt><dd>The theme is measured in the CPD results framework.</dd>
+      <dt><span class="dot" style="background:{{ level_colors["Planned activity"] }}"></span>Planned activity</dt><dd>An intervention under a CPD output, without an indicator.</dd>
+      <dt><span class="dot" style="background:{{ level_colors["Background mention"] }}"></span>Background mention</dt><dd>Mentioned as context or as a data source only.</dd>
+      <dt><span class="dot" style="background:{{ level_colors["Not mentioned"] }}"></span>Not mentioned</dt><dd>The current CPD was screened and the theme was not found.</dd>
+      <dt><span class="dot" style="background:{{ level_colors["Not screened"] }}"></span>Not screened</dt><dd>A current CPD exists but has not been analysed yet.</dd>
+      <dt><span class="dot" style="background:{{ level_colors["No current CPD"] }}"></span>No current CPD</dt><dd>No current UNFPA country programme document was found.</dd>
+    </dl>
+    <h3>Method</h3>
+    <p>Each country takes the strongest commitment found in its current CPD. Evidence comes from {{ sources|join(", ") or "no source yet" }}; where several sources exist the most reliable one is used (manual review, then LLM, then keyword rules). Theme definitions and keywords follow codebook v{{ codebook_version }}.</p>
+    <h3>Map</h3>
+    <p>{{ disclaimer }}</p>
+  </div>
+</section>
+</main>
+<footer class="credit">UNFPA · CPD thematic intelligence · {{ theme_label }} · generated {{ generated }}</footer>
+
+<script>
+(function(){
+const FIGS = {{ figures_json|safe }};
+const VIEWS = {{ views_json|safe }};
+let view = "all";
+const viewFigs = () => FIGS[view] || FIGS.all;
+const DARK = {{ dark_json|safe }};
+const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+const drawn = new Set();
+const mq = window.matchMedia ? matchMedia("(prefers-color-scheme: dark)") : null;
+const modes = ["auto", "light", "dark"];
+let mode = document.documentElement.getAttribute("data-theme") || "auto";
+const isDark = () => mode === "dark" || (mode === "auto" && !!(mq && mq.matches));
+
+// Swap every light palette colour for its dark counterpart, anywhere in a figure spec.
+const swap = v => typeof v === "string" ? (DARK[v.toLowerCase()] || v)
+  : Array.isArray(v) ? v.map(swap)
+  : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, swap(x)]))
+  : v;
+const CONFIG = {displaylogo: false, responsive: true, modeBarButtonsToRemove: ["select2d", "lasso2d"]};
+
+function draw(id){
+  const f = viewFigs()[id];
+  const el = document.getElementById("fig-" + id);
+  if (!el || !window.Plotly) return;
+  const spec = isDark() ? swap(f.spec) : f.spec;
+  // The world map is about 2:1, so on narrow screens shrink its height with its width.
+  const h = f.id === "map" ? Math.max(240, Math.min(f.height, Math.round(el.clientWidth * 0.58))) : f.height;
+  el.style.height = h + "px";
+  const layout = Object.assign({}, spec.layout, {autosize: true, height: h});
+  delete layout.width;
+  Plotly.react(el, spec.data, layout, CONFIG);
+}
+const figIds = () => $$(".fig").map(el => el.id.slice(4));
+function drawVisible(){
+  figIds().forEach(id => { const el = document.getElementById("fig-" + id);
+    if (viewFigs()[id] && el.offsetParent !== null) { draw(id); Plotly.Plots.resize(el); } });
+}
+function redrawAll(){ drawVisible(); }
+
+function applyTheme(){
+  if (mode === "auto") document.documentElement.removeAttribute("data-theme");
+  else document.documentElement.setAttribute("data-theme", mode);
+  $("#themeBtn").textContent = "Theme: " + mode;
+}
+$("#themeBtn").addEventListener("click", () => {
+  mode = modes[(modes.indexOf(mode) + 1) % 3];
+  try { localStorage.setItem("cpd-theme", mode); } catch (e) {}
+  applyTheme(); redrawAll();
+});
+if (mq && mq.addEventListener) mq.addEventListener("change", () => { if (mode === "auto") redrawAll(); });
+applyTheme();
+
+function setView(key){
+  if (!FIGS[key]) key = "all";
+  view = key; $("#selRegion").value = key;
+  $$("[data-view]").forEach(el => { el.hidden = el.dataset.view !== key; });
+  figIds().forEach(id => { const card = document.getElementById("card-" + id);
+    if (card) card.hidden = !viewFigs()[id]; });
+  $("#mapTitle").textContent = viewFigs().map.title;
+  filterRows(); drawVisible(); saveHash();
+}
+function curTab(){ const b = $("nav.tabs button[aria-selected=true]"); return b ? b.dataset.tab : "map"; }
+function saveHash(){ history.replaceState(null, "", "#" + curTab() + (view === "all" ? "" : "&region=" + view)); }
+$("#selRegion").addEventListener("change", e => setView(e.target.value));
+
+function showTab(name){
+  if (!document.getElementById("v-" + name)) name = "map";
+  $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+  $$("section.view").forEach(s => s.classList.toggle("on", s.id === "v-" + name));
+  drawVisible();
+}
+$$("nav.tabs button").forEach(b => b.addEventListener("click", () => {
+  showTab(b.dataset.tab); saveHash();
+}));
+window.addEventListener("load", () => {
+  // Hash: #tab or #tab&region=key, so a filtered view can be shared as a link.
+  const parts = location.hash.slice(1).split("&");
+  const region = (parts.find(x => x.startsWith("region=")) || "").slice(7);
+  showTab(parts[0] || "map"); setView(region || "all");
+});
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawVisible, 150); });
+
+// Data table: filter, sort, export what is shown.
+const tbody = $("#t tbody"), rows = Array.from(tbody.rows);
+function filterRows(){
+  const q = $("#q").value.toLowerCase();
+  const v = VIEWS.find(x => x.key === view) || VIEWS[0], regions = new Set(v.regions);
+  let inRegion = 0, shown = 0;
+  rows.forEach(r => {
+    const ok = regions.has(r.dataset.region); inRegion += ok;
+    const show = ok && r.textContent.toLowerCase().includes(q); shown += show;
+    r.style.display = show ? "" : "none";
+  });
+  $("#count").textContent = shown + " of " + inRegion + " countries" + (view === "all" ? "" : " in " + v.label);
+}
+const countRows = filterRows;
+$("#q").addEventListener("input", filterRows);
+$$("#t th").forEach((th, i) => th.addEventListener("click", () => {
+  const dir = th.getAttribute("aria-sort") === "ascending" ? "descending" : "ascending";
+  $$("#t th").forEach(h => h.removeAttribute("aria-sort")); th.setAttribute("aria-sort", dir);
+  const key = r => th.dataset.sort === "lv" ? +r.dataset.lv : r.cells[i].textContent.trim().toLowerCase();
+  const s = dir === "ascending" ? 1 : -1;
+  rows.slice().sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * s; })
+      .forEach(r => tbody.appendChild(r));
+}));
+$("#csvBtn").addEventListener("click", () => {
+  const esc = v => '"' + v.replace(/"/g, '""') + '"';
+  const head = $$("#t thead th").map(th => esc(th.textContent.replace(/[▲▼]/g, "").trim()));
+  const body = Array.from(tbody.rows).filter(r => r.style.display !== "none")
+    .map(r => Array.from(r.cells).map(c => esc(c.textContent.trim())).join(","));
+  const url = URL.createObjectURL(new Blob(["﻿" + [head.join(","), ...body].join("\n")], {type: "text/csv"}));
+  const a = Object.assign(document.createElement("a"), {href: url, download: "{{ theme_id }}_cpd_mapping" + (view === "all" ? "" : "_" + view) + ".csv"});
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+countRows();
+})();
+</script>
+</body></html>

@@ -1,0 +1,179 @@
+# Thematic codebook: the single source of truth for what the system searches for.
+# Owned by the thematic team (not by the code). Bump `version` on every change so
+# every stored finding can be traced back to the codebook that produced it.
+#
+# Term syntax
+#   plain phrase      matched case/accent insensitively, flexible spaces/hyphens, optional plural
+#   word*             prefix wildcard on the last word (e.g. "registr*")
+#   regex:<pattern>   raw regular expression applied to normalised (lowercase, unaccented) text
+version: "1.0.0"
+
+# Support types are shared by all themes: they describe HOW a country is supported.
+support_types:
+  strategic_plan:
+    label: Strategic plan / strategy
+    terms:
+      en: [strategic plan, national strategy, costed plan, action plan, roadmap, road map]
+      fr: [plan strategique, strategie nationale, plan d action, feuille de route]
+      es: [plan estrategico, estrategia nacional, plan de accion, hoja de ruta]
+      pt: [plano estrategico, estrategia nacional, plano de acao]
+  assessment:
+    label: Assessment / review
+    terms:
+      en: [assessment, situation analysis, review, evaluation, mapping, diagnostic]
+      fr: [evaluation, analyse de situation, diagnostic, etat des lieux]
+      es: [evaluacion, analisis de situacion, diagnostico]
+      pt: [avaliacao, analise de situacao, diagnostico]
+  capacity_development:
+    label: Training / capacity development
+    terms:
+      en: [capacity development, capacity building, capacities, training, trained, technical assistance, technical support, clerks trained]
+      fr: [renforcement des capacites, formation, assistance technique, appui technique]
+      es: [fortalecimiento de capacidades, desarrollo de capacidades, capacitacion, asistencia tecnica]
+      pt: [desenvolvimento de capacidades, capacitacao, formacao, assistencia tecnica]
+  digitalization:
+    label: Digitalisation / interoperability
+    terms:
+      en: [digital*, digitization, digitalization, interoperab*, e-notification, online registration, electronic, ecrvs, platform]
+      fr: [numerisation, digitalisation, numerique, interoperabilite, plateforme]
+      es: [digitalizacion, digital, interoperabilidad, plataforma]
+      pt: [digitalizacao, digital, interoperabilidade, plataforma]
+  system_strengthening:
+    label: System strengthening / modernisation
+    terms:
+      en: [strengthen*, moderniz*, modernis*, enhanc*, improv*, expan*, scale up, scaling up, coverage]
+      fr: [renforcer, renforcement, modernisation, ameliorer, amelioration, couverture]
+      es: [fortalecer, fortalecimiento, modernizacion, mejorar, cobertura]
+      pt: [fortalecer, fortalecimento, modernizacao, melhorar, cobertura]
+  advocacy:
+    label: Advocacy / awareness
+    terms:
+      en: [advocacy, advocate, awareness, campaign*, sensitization, demand creation]
+      fr: [plaidoyer, sensibilisation, campagne*]
+      es: [incidencia, abogacia, sensibilizacion, campana*]
+      pt: [advocacia, sensibilizacao, campanha*]
+  data_production:
+    label: Vital statistics reports / data use
+    terms:
+      en: [report*, publication, dissemination, analysis, data use, produce, production, estimates, compile]
+      fr: [rapport*, publication, diffusion, analyse, production, estimations]
+      es: [informe*, publicacion, difusion, analisis, produccion, estimaciones]
+      pt: [relatorio*, publicacao, divulgacao, analise, producao, estimativas]
+  legal_framework:
+    label: Legal and policy framework
+    terms:
+      en: [legal framework, law, legislation, regulation*, policy framework, guidelines]
+      fr: [cadre juridique, loi, legislation, reglementation, directives]
+      es: [marco legal, marco juridico, ley, legislacion, reglamento*]
+      pt: [quadro legal, quadro juridico, lei, legislacao, regulamento*]
+
+# Phrases that look like a theme term but are out of scope. A hit whose span overlaps
+# an exclusion match in the same paragraph is discarded.
+exclusions:
+  - voter registration
+  - electoral registration
+  - refugee registration
+  - registered refugees
+  - registered syrians
+  - regex:registered (child )?marriages? (increased|rate)
+  - business registration
+  - drug registration
+  - patient registry
+  - disability registry
+  - screening e-?registry
+
+themes:
+  crvs:
+    label: Civil Registration and Vital Statistics (CRVS)
+    description: >
+      Registration of vital events (birth, death, cause of death, marriage, divorce) and the
+      production of vital statistics from those records, including legal identity linkages.
+    outcomes:
+      crvs_system:
+        label: CRVS system (general)
+        terms:
+          en: [civil registration and vital statistics, crvs, civil registration, civil registry, civil registries, civil records, civil status, civil and vital registration, vital registration, vital records, vital events]
+          fr: [etat civil, enregistrement des faits d etat civil, esec, faits d etat civil, actes d etat civil]
+          es: [registro civil, registros civiles, hechos vitales]
+          pt: [registo civil, registro civil, factos vitais, fatos vitais]
+      vital_statistics:
+        label: Vital statistics reports
+        terms:
+          en: [vital statistics, vital statistic, vital statistics report*, routine vital statistics]
+          fr: [statistiques de l etat civil, statistiques vitales, statistiques d etat civil]
+          es: [estadisticas vitales]
+          pt: [estatisticas vitais]
+      birth_registration:
+        label: Birth registration
+        terms:
+          en: [birth registration, births registered, registered at birth, registration of births, birth certificate*, births have been registered]
+          fr: [enregistrement des naissances, declaration des naissances, acte* de naissance, naissances enregistrees]
+          es: [registro de nacimientos, inscripcion de nacimientos, nacimientos registrados, partida* de nacimiento, certificado* de nacimiento]
+          pt: [registo de nascimento*, registro de nascimento*, certidao de nascimento, certidoes de nascimento]
+      death_registration:
+        label: Death registration
+        terms:
+          en: [death registration, deaths registered, registration of deaths, death certificate*, register their deaths, death notification]
+          fr: [enregistrement des deces, declaration des deces, acte* de deces]
+          es: [registro de defunciones, inscripcion de defunciones, certificado* de defuncion]
+          pt: [registo de obito*, registro de obito*, certidao de obito]
+      cause_of_death:
+        label: Cause of death / mortality statistics
+        terms:
+          en: [cause of death, causes of death, medical certification of cause of death, verbal autops*, mccod]
+          fr: [cause* de deces, autopsie verbale]
+          es: [causa* de muerte, causa* de defuncion, autopsia verbal]
+          pt: [causa* de morte, causa* de obito, autopsia verbal]
+      marriage_divorce_registration:
+        label: Marriage and divorce registration
+        terms:
+          en: [marriage registration, registration of marriage*, civil registration of marriage, divorce registration, marriage and divorce]
+          fr: [enregistrement des mariages, enregistrement du mariage, acte* de mariage, divorce]
+          es: [registro de matrimonios, inscripcion de matrimonios, matrimonio y divorcio]
+          pt: [registo de casamento*, registro de casamento*]
+      legal_identity:
+        label: Legal identity
+        terms:
+          en: [legal identity, identity management, unique identifier, national identification, sdg 16.9, "regex:\\b16\\.9\\b"]
+          fr: [identite juridique, identite legale, identifiant unique]
+          es: [identidad legal, identidad juridica]
+          pt: [identidade legal, identidade juridica]
+      population_register:
+        label: Population register
+        terms:
+          en: [population register, population registry, population registries, register-based census, registry-based census]
+          fr: [registre de la population, registre national de la population]
+          es: [registro de poblacion, padron]
+          pt: [registo da populacao, registro populacional]
+
+  census:
+    label: Population and housing census
+    description: Census planning, implementation, analysis and use (stub, extend with the team).
+    outcomes:
+      census:
+        label: Census
+        terms:
+          en: [population and housing census, census, censuses, census round]
+          fr: [recensement general, recensement*]
+          es: [censo de poblacion, censo*]
+          pt: [recenseamento, censo*]
+
+  population_analysis:
+    label: Population analysis and demographic intelligence
+    description: Population projections, demographic analysis and foresight (stub).
+    outcomes:
+      projections:
+        label: Population projections / estimates
+        terms:
+          en: [population projection*, demographic projection*, small area estimation, demographic intelligence, demographic dividend]
+          fr: [projections demographiques, dividende demographique]
+          es: [proyecciones de poblacion, bono demografico]
+          pt: [projecoes populacionais, dividendo demografico]
+
+# Section headings used by the segmenter (regex, applied to normalised lines).
+sections:
+  rationale: ["^(i\\.?\\s+)?programme rationale", "^(i\\.?\\s+)?justification du programme", "^(i\\.?\\s+)?justificacion del programa", "^(i\\.?\\s+)?situation analysis"]
+  priorities: ["^(ii\\.?\\s+)?programme priorities", "^(ii\\.?\\s+)?priorites du programme", "^(ii\\.?\\s+)?prioridades del programa"]
+  management: ["^(iii\\.?\\s+)?programme and risk management", "^(iii\\.?\\s+)?gestion du programme", "^(iii\\.?\\s+)?gestion de los programas", "^(iii\\.?\\s+)?gestion del programa"]
+  monitoring: ["^(iv\\.?\\s+)?monitoring and evaluation", "^(iv\\.?\\s+)?suivi et evaluation", "^(iv\\.?\\s+)?seguimiento y evaluacion"]
+  results_framework: ["results and resources framework", "cadre de resultats et d allocation des ressources", "cadre des resultats et des ressources", "marco de resultados y recursos"]

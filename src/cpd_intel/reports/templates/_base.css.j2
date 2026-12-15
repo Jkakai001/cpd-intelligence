@@ -1,0 +1,26 @@
+:root { --surface:#fcfcfb; --page:#f9f9f7; --ink:#0b0b0b; --ink2:#52514e; --muted:#898781;
+        --grid:#e1e0d9; --ring:rgba(11,11,11,.10); --accent:#2a78d6; }
+* { box-sizing: border-box; }
+body { margin:0; background:var(--page); color:var(--ink);
+       font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height:1.5; }
+main { max-width: 1180px; margin: 0 auto; padding: 32px 16px 64px; }
+h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 18px; margin: 32px 0 12px; }
+.meta { color: var(--ink2); font-size: 13px; margin-bottom: 24px; }
+.card { background: var(--surface); border: 1px solid var(--ring); border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.kpi .v { font-size: 34px; font-weight: 650; } .kpi .l { color: var(--ink2); font-size: 13px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.grid2 > *, .card { min-width: 0; }
+.plotly-graph-div { width: 100% !important; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+th { color: var(--ink2); font-weight: 600; position: sticky; top: 0; background: var(--surface); }
+td.num { font-variant-numeric: tabular-nums; }
+.chip { display:inline-flex; align-items:center; gap:6px; white-space:nowrap; }
+.dot { width:10px; height:10px; border-radius:50%; display:inline-block; border:1px solid var(--ring); }
+blockquote { font-size: 13px; margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--grid); color: var(--ink2); }
+.hl { display:grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.scroll { max-height: 620px; overflow: auto; }
+input[type=search] { width: 100%; padding: 8px 10px; border: 1px solid var(--grid); border-radius: 8px; margin-bottom: 8px; font: inherit; }
+a { color: var(--accent); }
+@media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
