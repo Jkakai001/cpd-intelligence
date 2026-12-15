@@ -30,7 +30,7 @@ _BOTTOM_LEGEND = {
 }
 
 
-def region_level_bar(scores: pd.DataFrame, title: str) -> go.Figure:
+def region_level_bar(scores: pd.DataFrame, title: str | None) -> go.Figure:
     table = (
         scores.groupby(["region", "level_label"])
         .size()
@@ -65,7 +65,7 @@ def region_level_bar(scores: pd.DataFrame, title: str) -> go.Figure:
     return fig
 
 
-def _count_bar(counts: pd.Series, title: str, noun: str) -> go.Figure:
+def _count_bar(counts: pd.Series, title: str | None, noun: str) -> go.Figure:
     counts = counts.sort_values()
     fig = go.Figure(
         go.Bar(
@@ -87,13 +87,13 @@ def _count_bar(counts: pd.Series, title: str, noun: str) -> go.Figure:
     return fig
 
 
-def outcome_bar(scores: pd.DataFrame, labels: dict[str, str], title: str) -> go.Figure:
+def outcome_bar(scores: pd.DataFrame, labels: dict[str, str], title: str | None) -> go.Figure:
     exploded = scores.explode("outcomes").dropna(subset=["outcomes"])
     counts = exploded["outcomes"].map(lambda o: labels.get(o, o)).value_counts()
     return _count_bar(counts, title, "countries")
 
 
-def support_bar(scores: pd.DataFrame, labels: dict[str, str], title: str) -> go.Figure:
+def support_bar(scores: pd.DataFrame, labels: dict[str, str], title: str | None) -> go.Figure:
     exploded = (
         scores[scores["level"].fillna(0) >= 2]
         .explode("support_types")
@@ -103,7 +103,7 @@ def support_bar(scores: pd.DataFrame, labels: dict[str, str], title: str) -> go.
     return _count_bar(counts, title, "countries")
 
 
-def cycle_comparison_chart(all_cycles: pd.DataFrame, title: str) -> go.Figure:
+def cycle_comparison_chart(all_cycles: pd.DataFrame, title: str | None) -> go.Figure:
     """Countries per commitment level, by CPD start year (the multi cycle, ten year view)."""
     df = all_cycles.dropna(subset=["start_year", "level"]).copy()
     df["start_year"] = df["start_year"].astype(int)
